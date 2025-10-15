@@ -1,4 +1,4 @@
-/**
+    /**
  * This script defines the registration functionality for the Registration page in the Recipe Management Application.
  */
 
@@ -9,11 +9,19 @@ const BASE_URL = "http://localhost:8081"; // backend URL
  * - usernameInput, emailInput, passwordInput, repeatPasswordInput, registerButton
  */
 
+const usernameInput = document.getElementById("username-input");
+const emailInput = document.getElementById("email-input");
+const passwordInput = document.getElementById("password-input");
+const repeatPasswordInput = document.getElementById("repeat-password-input");
+const registerButton = document.getElementById("register-button");
 
 /* 
  * TODO: Ensure the register button calls processRegistration when clicked
  */
-
+registerButton.addEventListener("click", async(event)=>{
+    event.preventDefault();
+    await processRegistration();
+})
 
 /**
  * TODO: Process Registration Function
@@ -39,23 +47,63 @@ const BASE_URL = "http://localhost:8081"; // backend URL
  * - Log error and alert user
  */
 async function processRegistration() {
-    // Implement registration logic here
+    try{
+        // Implement registration logic here
+        const username = usernameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value.trim();
+        const repeatPassword = repeatPasswordInput.value.trim();
 
-    // Example placeholder:
-    // const registerBody = { username, email, password };
-const requestOptions = {
-        method: "POST",
-        mode: "cors",
-        cache: "no-cache",
-        credentials: "same-origin",
-        headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Headers": "*"
-        },
-        redirect: "follow",
-        referrerPolicy: "no-referrer",
-        body: JSON.stringify(registerBody)
-    };
-    // await fetch(...)
+        // Validation: Check if all fields are filled
+         if (!username || !email || !password || !repeatPassword) {
+            alert("Please fill in all fields!");
+            return;
+            }
+        
+        console.log(password,repeatPassword)
+
+        if(password !== repeatPassword){
+            alert("Password and Repeat Password not matching!");
+            return;
+        }
+
+        const registerBody = {
+            username : username,
+            email : email,
+            password : password
+        };
+
+
+        // Example placeholder:
+        // const registerBody = { username, email, password };
+        const requestOptions = {
+                method: "POST",
+                mode: "cors",
+                cache: "no-cache",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Headers": "*"
+                },
+                redirect: "follow",
+                referrerPolicy: "no-referrer",
+                body: JSON.stringify(registerBody)
+            };
+        // await fetch(...)
+        const response = await fetch(`${BASE_URL}/register`,requestOptions);
+        console.log(response);
+        if(response.status === 201){
+            // alert("Registration successful!");
+            window.location.href = "login.html"
+        }else if(response.status == 409){
+            alert("User with email or username already exists!");
+        }else{
+            alert("Registration Failed!")
+        }
+   
+    }catch(error){
+        console.log(error);
+        alert("An expected error occured.");
+    }
 }
