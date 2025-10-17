@@ -8,6 +8,7 @@ const BASE_URL = "http://localhost:8081"; // backend URL
  * TODO: Get references to various DOM elements
  * - usernameInput, emailInput, passwordInput, repeatPasswordInput, registerButton
  */
+document.addEventListener("DOMContentLoaded", () => {
 
 const usernameInput = document.getElementById("username-input");
 const emailInput = document.getElementById("email-input");
@@ -54,7 +55,6 @@ async function processRegistration() {
         const password = passwordInput.value.trim();
         const repeatPassword = repeatPasswordInput.value.trim();
 
-        // Validation: Check if all fields are filled
          if (!username || !email || !password || !repeatPassword) {
             alert("Please fill in all fields!");
             return;
@@ -73,9 +73,6 @@ async function processRegistration() {
             password : password
         };
 
-
-        // Example placeholder:
-        // const registerBody = { username, email, password };
         const requestOptions = {
                 method: "POST",
                 mode: "cors",
@@ -90,12 +87,12 @@ async function processRegistration() {
                 referrerPolicy: "no-referrer",
                 body: JSON.stringify(registerBody)
             };
-        // await fetch(...)
+        
         const response = await fetch(`${BASE_URL}/register`,requestOptions);
         console.log(response);
         if(response.status === 201){
             // alert("Registration successful!");
-            window.location.href = "login.html"
+            window.location.href = "login-page.html"
         }else if(response.status == 409){
             alert("User with email or username already exists!");
         }else{
@@ -107,3 +104,4 @@ async function processRegistration() {
         alert("An expected error occured.");
     }
 }
+});

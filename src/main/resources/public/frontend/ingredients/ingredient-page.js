@@ -2,6 +2,7 @@
  * This script defines the add, view, and delete operations for Ingredient objects in the Recipe Management Application.
  */
 
+
 const BASE_URL = "http://localhost:8081"; // backend URL
 
 /* 
@@ -13,19 +14,35 @@ const BASE_URL = "http://localhost:8081"; // backend URL
  * - adminLink (if visible conditionally)
  */
 
+const addIngredientNameInput = document.getElementById("add-ingredient-name-input");
+const deleteIngredientNameInput = document.getElementById("delete-ingredient-name-input");
+const ingredientListContainer = document.getElementById("ingredient-list");
+
+
+
 /* 
  * TODO: Attach 'onclick' events to:
  * - "add-ingredient-submit-button" → addIngredient()
  * - "delete-ingredient-submit-button" → deleteIngredient()
  */
 
+const addButton = document.getElementById("add-ingredient-submit-button");
+const deleteButton = document.getElementById("delete-ingredient-submit-button");
+
+addButton.addEventListener("click", addIngredient);
+deleteButton.addEventListener("click", deleteIngredient);
+
 /*
  * TODO: Create an array to keep track of ingredients
  */
-
+let ingredients = [];
 /* 
  * TODO: On page load, call getIngredients()
  */
+
+window.onload = getIngredients;
+
+
 
 
 /**
@@ -41,6 +58,32 @@ const BASE_URL = "http://localhost:8081"; // backend URL
  */
 async function addIngredient() {
     // Implement add ingredient logic here
+    const name = addIngredientNameInput.value.trim();
+    
+    if(!name){
+        alert("Please enter an ingrediant name.")
+        return;
+    }
+
+    try {
+        const token = sessionStorage.getItem("token");
+        const response = await fetch(`${BASE_URL}/ingredients`,{
+            method: "POST",
+            headers:{
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({name})
+        })
+        if(response.ok){
+            addIngredientNameInput.value = "";
+            alert("Success!")
+            await getIngredients();
+            await refreshIngredientList();
+        }
+    } catch (error) {
+        alert(error.message);
+    }
 }
 
 
@@ -55,6 +98,24 @@ async function addIngredient() {
  */
 async function getIngredients() {
     // Implement get ingredients logic here
+    try{
+        const token = sessionStorage.getItem("token");
+         const response = await fetch(`${BASE_URL}/ingredients`,{
+            method: "GET",
+            headers:{
+                "Authorization": `Bearer ${token}`
+            },
+        })
+        if(response.ok){
+            ingredients = await response.json();
+            refreshIngredientList();
+        }else{
+            const err = await response.text();
+            alert("Failed to fetch ingredients: "+err);
+        }
+    }catch(err){
+        alert("Error: "+err.message);
+    }
 }
 
 
@@ -71,6 +132,41 @@ async function getIngredients() {
  */
 async function deleteIngredient() {
     // Implement delete ingredient logic here
+    const nameToDelete = deleteIngredientNameInput.value.trim();
+
+    if(!nameToDelete){
+        alert("Please enter the ingredient name to delete");
+        return;
+    }
+
+    const ingredient = ingredients.find(
+        (i)=> i.name.toLowerCase() === nameToDelete.toLowerCase()
+    )
+    if(!ingredient){
+        alert("Ingredient not found.")
+        return;
+    }
+
+    try {
+        const token = sessionStorage.getItem("token");
+        const response = await fetch(`${BASE_URL}/ingredients/${ingredient.id}`,{
+            method: "DELETE",
+            headers:{
+                "Authorization": `Bearer ${token}`
+            },
+        })
+        if(response.ok){
+            deleteIngredientNameInput.value = "";
+            await getIngredients();
+            await refreshIngredientList();
+        }else{
+            const err = await response.text();
+            alert(err);
+        }
+    } catch (error) {
+        alert(error.message);
+    }
+    
 }
 
 
@@ -86,4 +182,18 @@ async function deleteIngredient() {
  */
 function refreshIngredientList() {
     // Implement ingredient list rendering logic here
+    ingredientListContainer.innerHTML ="";
+
+    if(ingredients.length === 0){
+        ingredientListContainer.innerHTML = "<li>No Ingredients available</li>";
+        return;
+    }
+
+    ingredients.forEach((i)=>{
+        const li = document.createElement("li");
+        const p = document.createElement("p");
+        p.textContent = i.name;
+        li.appendChild(p);
+        ingredientListContainer.appendChild(li);
+    })
 }

@@ -13,6 +13,7 @@ const BASE_URL = "http://localhost:8081"; // backend URL
  * - login button
  * - logout button (optional, for token testing)
  */
+document.addEventListener('DOMContentLoaded', () => {
 const usernameInput = document.getElementById("login-input");
 const passwordInput = document.getElementById("password-input");
 const loginBtn = document.getElementById("login-button");
@@ -85,7 +86,7 @@ async function processLogin() {
     try {
         // TODO: Send POST request to http://localhost:8081/login using fetch with requestOptions
 
-        const response = await fetch("http://localhost:8081/login",requestOptions);
+        const response = await fetch(`${BASE_URL}/login`,requestOptions);
 
         if(response.status ===200){
             const textResponse = await response.text();
@@ -126,4 +127,4 @@ async function processLogin() {
         alert("An unexpected error occurred.")
     }
 }
-
+});
