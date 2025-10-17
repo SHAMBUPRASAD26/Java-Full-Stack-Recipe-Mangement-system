@@ -2,7 +2,11 @@
  * This script defines the registration functionality for the Registration page in the Recipe Management Application.
  */
 
-const BASE_URL = "http://localhost:8081"; // backend URL
+//const BASE_URL = "http://localhost:8081";
+ // backend URL
+ const BASE_URL = (window.location.protocol === 'file:' || !window.location.origin || window.location.origin === 'null')
+    ? 'http://localhost:8081'
+    : window.location.origin;
 
 /* 
  * TODO: Get references to various DOM elements

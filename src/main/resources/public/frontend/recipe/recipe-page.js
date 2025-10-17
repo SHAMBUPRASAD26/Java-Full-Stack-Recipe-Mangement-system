@@ -39,12 +39,20 @@ window.addEventListener("DOMContentLoaded", () => {
     /*
      * TODO: Show logout button if auth-token exists in sessionStorage
      */
-    const token = sessionStorage.getItem("token");
-    const isAdmin = sessionStorage.getItem("isAdmin");
+    const token = sessionStorage.getItem("auth-token");
+    const isAdmin = sessionStorage.getItem("is-admin");
 
     /*
      * TODO: Show admin link if is-admin flag in sessionStorage is "true"
      */
+     // get this dynamically
+   if (isAdmin === "true") {
+    const adminLink = document.getElementById("admin-link");
+    if(adminLink) {
+        adminLink.style.display = "inline"; // or block
+        adminLink.textContent = "Ingredients Page"; // make link text visible
+    }
+}
 
     /*
      * TODO: Attach event handlers
@@ -219,6 +227,11 @@ window.addEventListener("DOMContentLoaded", () => {
                     "Authorization": `Bearer ${token}`
                 },
             })
+
+            if (response.status === 403) {
+            alert("You are not authorized to delete recipes.");
+            return;
+        }
 
             if(!response.ok){
                 throw new Error("Failed to Delete Recipe.")

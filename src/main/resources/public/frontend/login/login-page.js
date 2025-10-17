@@ -4,7 +4,10 @@
  * This script handles the login functionality for the Recipe Management Application.
  * It manages user authentication by sending login requests to the server and handling responses.
 */
-const BASE_URL = "http://localhost:8081"; // backend URL
+//const BASE_URL = "http://localhost:8081"; // backend URL
+const BASE_URL = (window.location.protocol === 'file:' || !window.location.origin || window.location.origin === 'null')
+    ? 'http://localhost:8081'
+    : window.location.origin;
 
 /* 
  * TODO: Get references to DOM elements
@@ -92,10 +95,10 @@ async function processLogin() {
             const textResponse = await response.text();
             const [token,isAdmin]= textResponse.split(" ");
 
-            sessionStorage.setItem("token",token);
-            sessionStorage.setItem("isAdmin", isAdmin);
+            sessionStorage.setItem("auth-token",token);
+            sessionStorage.setItem("is-admin", isAdmin=== "true" ? "true" : "false");
 
-            window.location.href = "recipe-page.html"
+            window.location.href = "../recipe/recipe-page.html"
         }
         else if(response.status === 401){
             alert("Incorrect login!");
