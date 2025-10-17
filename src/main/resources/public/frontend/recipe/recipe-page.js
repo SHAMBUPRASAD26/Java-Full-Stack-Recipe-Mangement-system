@@ -143,6 +143,10 @@ window.addEventListener("DOMContentLoaded", () => {
 
             addNameInput.value = "";
             addDescriptionInput.value = "";
+            const li = document.createElement("li");
+        
+            li.textContent = `${addName}: ${addDescription}`;
+            recipe.appendChild(li);
 
             await getRecipes();
         }catch(error){
