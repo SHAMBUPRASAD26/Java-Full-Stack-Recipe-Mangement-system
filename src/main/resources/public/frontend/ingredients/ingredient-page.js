@@ -43,7 +43,7 @@ let ingredients = [];
  * TODO: On page load, call getIngredients()
  */
 
-window.onload = getIngredients;
+window.onload = getIngredients();
 
 
 
